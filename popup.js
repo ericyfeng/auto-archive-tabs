@@ -45,12 +45,38 @@ function icon(name) {
   return svg;
 }
 
-// Reads Chrome's own icon cache, so showing the list never contacts a website.
-function favicon(url) {
-  const src = new URL(chrome.runtime.getURL('/_favicon/'));
-  src.searchParams.set('pageUrl', url);
-  src.searchParams.set('size', '32');
-  return el('img', { src: src.href, alt: '' });
+// Chrome's own icon cache, so showing the list never contacts a website.
+function faviconUrl(pageUrl) {
+  const url = new URL(chrome.runtime.getURL('/_favicon/'));
+  url.searchParams.set('pageUrl', pageUrl);
+  url.searchParams.set('size', '32');
+  return url.href;
+}
+
+const favicon = (pageUrl) => el('img', { src: faviconUrl(pageUrl), alt: '' });
+
+/**
+ * The cache only matches exact hosts: YouTube's icon is under www.youtube.com, GitHub's is
+ * under github.com. Try the plain site first, and "www." if all that gives is the blank globe.
+ */
+async function findSiteIcon(site) {
+  const read = async (pageUrl) => (await fetch(faviconUrl(pageUrl))).text();
+  const [plain, blank] = await Promise.all([read(`https://${site}`), read('https://blank.invalid')]);
+  return faviconUrl(plain === blank ? `https://www.${site}` : `https://${site}`);
+}
+
+const siteIcons = new Map();
+function siteIcon(site) {
+  const img = el('img', { alt: '' });
+  if (siteIcons.has(site)) {
+    img.src = siteIcons.get(site);
+  } else {
+    findSiteIcon(site).then((src) => {
+      siteIcons.set(site, src);
+      img.src = src;
+    });
+  }
+  return img;
 }
 
 const plural = (count, noun) => `${count.toLocaleString()} ${noun}${count === 1 ? '' : 's'}`;
@@ -272,7 +298,7 @@ function renderSettings() {
       el(
         'div',
         { className: 'site' },
-        favicon(`https://${site}`),
+        siteIcon(site),
         el('span', { className: 'title', textContent: site }),
         el('button', { className: 'remove', ariaLabel: `Remove ${site}`, data: { site } }, icon('close')),
       ),
