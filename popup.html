@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Auto Archive Tabs</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <svg hidden>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M8 16 17 7M9 7h8v8" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="5" rx="1" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" />
+      </symbol>
+    </svg>
+
+    <main id="archive-view" class="view">
+      <header>
+        <label class="field search">
+          <svg><use href="#i-search" /></svg>
+          <input id="search" aria-label="Search archived tabs" spellcheck="false" autocomplete="off" autofocus />
+        </label>
+        <button id="open-settings" class="icon" aria-label="Settings"><svg><use href="#i-settings" /></svg></button>
+      </header>
+      <button id="sweep" class="sweep">
+        <svg><use href="#i-archive" /></svg><span></span>
+      </button>
+      <div id="swept" class="sweep done" role="status" hidden>
+        <svg><use href="#i-archive" /></svg><span></span><button id="undo" class="link">Undo</button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty" hidden></div>
+    </main>
+
+    <main id="settings-view" class="view" hidden>
+      <header>
+        <button id="close-settings" class="icon" aria-label="Back to archive"><svg><use href="#i-back" /></svg></button>
+        <h1>Settings</h1>
+      </header>
+      <div class="settings">
+        <h2>Archive tabs unused for</h2>
+        <p>Pinned tabs and tabs playing audio are kept.</p>
+        <div id="presets" class="segments" role="group" aria-label="Archive tabs unused for">
+          <button data-hours="12" aria-label="12 hours">12h</button>
+          <button data-hours="24" aria-label="24 hours">24h</button>
+          <button data-hours="168" aria-label="7 days">7d</button>
+          <button data-hours="720" aria-label="30 days">30d</button>
+          <button id="custom-button" class="custom" data-hours="custom">Custom</button>
+          <label id="custom" class="custom" hidden>
+            <input id="amount" type="number" min="1" step="1" aria-label="Custom time" />
+            <select id="unit" aria-label="Unit">
+              <option value="1">hours</option>
+              <option value="24">days</option>
+            </select>
+            <svg><use href="#i-chevron" /></svg>
+          </label>
+        </div>
+
+        <h2>Never archive</h2>
+        <p>Every page on these sites is kept.</p>
+        <form id="add-site" class="field" novalidate>
+          <input id="site" placeholder="Add a site, like github.com" aria-label="Add a site" spellcheck="false" autocomplete="off" />
+          <button class="link">Add</button>
+        </form>
+        <p id="site-error" class="error" role="alert" hidden>Enter a site like github.com</p>
+        <div id="sites"></div>
+
+        <div id="clear" class="heading"></div>
+        <p>Stored only on this computer.<br />Deleted if you clear them or remove the extension.</p>
+
+        <h2>Search from the address bar</h2>
+        <p>Type <b>aat</b>, then press <b>Tab</b>.</p>
+
+        <a class="source" href="https://github.com/ericyfeng/auto-archive-tabs" target="_blank" rel="noreferrer">
+          Open source on GitHub<svg><use href="#i-external" /></svg>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>
