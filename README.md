@@ -24,6 +24,7 @@ Never archived: pinned tabs, visible tabs, tabs playing audio, sites you exclude
 
 - A restored tab reloads its page. Back history, scroll position and unsaved form text aren't kept.
 - If a page asks "Leave site?" and you stay, the tab is kept open and dropped from the archive.
+- If you close a tab group while some of its tabs are archived, restoring one can create a second group with the same name. Chrome doesn't let extensions reopen saved groups. To avoid it, open the saved group first.
 - The archive holds 5,000 tabs. After that, the oldest are removed. Archiving a page that's already there moves it to the top.
 
 ## Privacy

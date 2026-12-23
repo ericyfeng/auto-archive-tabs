@@ -386,6 +386,8 @@ $('clear').addEventListener('click', async ({ target }) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.archive) return;
   archive = changes.archive.newValue ?? [];
+  // Nothing left to undo once every swept tab has been reopened or deleted.
+  if (swept && !archive.some((item) => item.batch === swept.batch)) swept = null;
   renderList();
   renderSweep();
   if (!$('settings-view').hidden) renderSettings();
